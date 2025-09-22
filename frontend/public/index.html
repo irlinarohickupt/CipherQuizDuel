@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin" />
+    <meta http-equiv="Cross-Origin-Embedder-Policy" content="require-corp" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CipherQuizDuel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg-primary: linear-gradient(135deg, #1e1e2f 0%, #2a2a4a 100%);
+        --bg-card: rgba(46, 46, 74, 0.95);
+        --accent-blue: #00d4ff;
+        --accent-purple: #7b2cbf;
+        --accent-green: #00ff85;
+        --text-primary: #e0e0e0;
+        --text-secondary: #a0a0b0;
+        --border-primary: rgba(0, 212, 255, 0.2);
+        --shadow-sm: 0 0 8px rgba(0, 212, 255, 0.3);
+        --shadow-md: 0 0 16px rgba(0, 212, 255, 0.5);
+        --gradient-blue: linear-gradient(135deg, #00d4ff 0%, #0077b6 100%);
+        --gradient-green: linear-gradient(135deg, #00ff85 0%, #00cc66 100%);
+        --gradient-purple: linear-gradient(135deg, #7b2cbf 0%, #9d4edd 100%);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      body {
+        min-height: 100vh;
+        font-family:
+          "Poppins",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        background: rgba(30, 30, 47, 0.9);
+        border-bottom: 1px solid var(--border-primary);
+        box-shadow: var(--shadow-sm);
+      }
+      .topbar::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        width: 0%;
+        background: var(--gradient-blue);
+        transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .topbar.connected::after {
+        width: 100%;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--accent-blue);
+      }
+      .logo img {
+        height: 36px;
+        filter: brightness(1.2) drop-shadow(0 0 4px var(--accent-blue));
+      }
+      #connect {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--gradient-purple);
+        border: none;
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-sm);
+      }
+      #connect:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 12px var(--accent-purple);
+      }
+      #connect:focus {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+      #connect:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      #connect img {
+        width: 22px;
+        height: 22px;
+        filter: drop-shadow(0 0 4px var(--accent-purple));
+      }
+      main {
+        padding-top: 6rem;
+        padding-bottom: 4rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3rem;
+      }
+      .hero {
+        text-align: center;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 3.5rem);
+        font-weight: 700;
+        color: var(--accent-blue);
+        text-shadow: 0 0 8px var(--accent-blue);
+        margin-bottom: 1rem;
+      }
+      .hero p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
+      }
+      .hero .subtitle {
+        font-size: 0.85rem;
+        color: var(--accent-purple);
+        font-family: "Fira Code", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        text-shadow: 0 0 4px var(--accent-purple);
+      }
+      .app {
+        width: 100%;
+        max-width: 1100px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+          max-width: 600px;
+        }
+      }
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-primary);
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0 16px var(--accent-blue);
+        border-color: var(--accent-blue);
+      }
+      .card h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--accent-blue);
+        text-shadow: 0 0 4px var(--accent-blue);
+        margin-bottom: 1.5rem;
+      }
+      .card h2 i {
+        font-size: 1.25rem;
+        color: var(--accent-blue);
+      }
+      .note {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        font-family: "Fira Code", monospace;
+      }
+      .inputs {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      @media (max-width: 600px) {
+        .inputs {
+          flex-direction: column;
+        }
+      }
+      .input-wrapper {
+        flex: 1;
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      input[type="number"],
+      input[type="text"],
+      select {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        background: rgba(46, 46, 74, 0.8);
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-family: "Fira Code", monospace;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 8px var(--accent-blue);
+        background: rgba(46, 46, 74, 1);
+      }
+      input:disabled,
+      select:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 0 12px var(--accent-blue);
+      }
+      .btn:focus {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .btn-primary {
+        background: var(--gradient-blue);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+      .btn-secondary {
+        background: var(--gradient-purple);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+      .btn-success {
+        background: var(--gradient-green);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+      .btn i {
+        font-size: 1rem;
+      }
+      .status {
+        width: 100%;
+        max-width: 1100px;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      #status,
+      #result,
+      #duelResult {
+        padding: 1.5rem 2rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-primary);
+        border-radius: 12px;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        text-align: center;
+        font-family: "Fira Code", monospace;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+      }
+      .loading::after {
+        content: "";
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: var(--accent-blue);
+        border-radius: 50%;
+        margin-left: 12px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .encrypt-animation {
+        position: relative;
+        overflow: hidden;
+      }
+      .encrypt-animation::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(0, 212, 255, 0.2) 20%,
+          rgba(0, 212, 255, 0.4) 50%,
+          rgba(0, 212, 255, 0.2) 80%,
+          transparent 100%
+        );
+        animation: scan 2s ease-in-out infinite;
+        border-radius: 8px;
+      }
+      @keyframes scan {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+      .success-flash {
+        animation: flash 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes flash {
+        0%,
+        100% {
+          box-shadow: var(--shadow-sm);
+          border-color: var(--border-primary);
+        }
+        50% {
+          box-shadow: 0 0 16px var(--accent-blue);
+          border-color: var(--accent-blue);
+        }
+      }
+      .answers-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 1.5rem;
+      }
+      .answer-box {
+        padding: 0.75rem;
+        text-align: center;
+        background: rgba(46, 46, 74, 0.8);
+        border: 1px solid var(--border-primary);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-family: "Fira Code", monospace;
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+      }
+      @media (max-width: 600px) {
+        .topbar {
+          padding: 0.75rem 1rem;
+        }
+        .logo {
+          font-size: 1.1rem;
+        }
+        #connect {
+          padding: 0.6rem 1rem;
+          font-size: 0.85rem;
+        }
+        .card {
+          padding: 1.5rem;
+        }
+        main {
+          padding-top: 5rem;
+          gap: 2rem;
+        }
+        .answers-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topbar" id="topbar">
+      <div class="logo">
+        <img
+          src="https://raw.githubusercontent.com/zama-ai/fhevm/main/docs/.gitbook/assets/fhevm-dark.png"
+          alt="Zama FHE"
+        />
+        CipherQuizDuel
+      </div>
+      <button id="connect" title="Connect MetaMask">
+        <img
+          src="https://raw.githubusercontent.com/MetaMask/metamask-extension/master/app/images/logo/metamask-fox.svg"
+          alt="MetaMask"
+        />
+        <span>Connect</span>
+      </button>
+    </nav>
+    <main>
+      <section class="hero">
+        <h1><i class="fa-solid fa-brain"></i> CipherQuizDuel</h1>
+        <p>Challenge your friends in a privacy-first quiz duel with encrypted scores</p>
+        <div class="subtitle">Powered by Zama FHE • Blockchain Security</div>
+      </section>
+      <section class="app">
+        <div class="card" id="quizCard">
+          <h2><i class="fa-solid fa-question-circle"></i> Manage Quiz</h2>
+          <div class="note">Owner creates quizzes with correct answers (0-255). Answers are public.</div>
+          <div class="inputs">
+            <div class="input-wrapper">
+              <label for="quizAnswers">Correct Answers (comma-separated)</label>
+              <input type="text" id="quizAnswers" placeholder="1,2,3..." disabled />
+            </div>
+          </div>
+          <div class="inputs">
+            <div class="input-wrapper">
+              <button id="createQuiz" class="btn btn-primary" disabled>
+                <i class="fa-solid fa-plus"></i> Create Quiz
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="duelCard">
+          <h2><i class="fa-solid fa-users"></i> Manage Duel</h2>
+          <div class="note">Start a duel or submit encrypted answers. Only players see their scores.</div>
+          <div class="inputs">
+            <div class="input-wrapper">
+              <label for="quizId">Quiz ID</label>
+              <input type="number" id="quizId" placeholder="1" disabled />
+            </div>
+            <div class="input-wrapper">
+              <label for="opponentAddress">Opponent Address</label>
+              <input type="text" id="opponentAddress" placeholder="0x..." disabled />
+            </div>
+          </div>
+          <div class="inputs">
+            <div class="input-wrapper">
+              <button id="startDuel" class="btn btn-primary" disabled>
+                <i class="fa-solid fa-play"></i> Start Duel
+              </button>
+            </div>
+          </div>
+          <div class="inputs">
+            <div class="input-wrapper">
+              <label for="duelId">Duel ID</label>
+              <input type="number" id="duelId" placeholder="1" disabled />
+            </div>
+            <div class="input-wrapper">
+              <label for="answers">Your Answers (comma-separated)</label>
+              <input type="text" id="answers" placeholder="1,2,3..." disabled />
+            </div>
+          </div>
+          <div class="inputs">
+            <div class="input-wrapper">
+              <button id="submitAnswers" class="btn btn-success" disabled>
+                <i class="fa-solid fa-check"></i> Submit Answers
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <button id="checkResult" class="btn btn-secondary" disabled>
+                <i class="fa-solid fa-trophy"></i> Check Result
+              </button>
+            </div>
+          </div>
+          <div id="duelResult" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="status">
+        <div id="status" aria-live="polite">Waiting for MetaMask connection...</div>
+        <div id="result" aria-live="polite"></div>
+      </section>
+    </main>
+    <script type="module" crossorigin src="https://cdn.zama.ai/relayer-sdk-js/0.2.0/relayer-sdk-js.js"></script>
+    <script type="module" crossorigin src="https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm"></script>
+    <script type="module">
+      import { BrowserProvider, Contract, isAddress } from "https://cdn.jsdelivr.net/npm/ethers@6.15.0/+esm";
+      import {
+        initSDK,
+        createInstance,
+        SepoliaConfig,
+      } from "https://cdn.zama.ai/relayer-sdk-js/0.2.0/relayer-sdk-js.js";
+
+      const $ = (id) => document.getElementById(id);
+      const [
+        connectBtn,
+        quizAnswers,
+        createQuizBtn,
+        quizId,
+        opponentAddress,
+        startDuelBtn,
+        duelId,
+        answers,
+        submitAnswersBtn,
+        checkResultBtn,
+        status,
+        result,
+        duelResult,
+      ] = [
+        "connect",
+        "quizAnswers",
+        "createQuiz",
+        "quizId",
+        "opponentAddress",
+        "startDuel",
+        "duelId",
+        "answers",
+        "submitAnswers",
+        "checkResult",
+        "status",
+        "result",
+        "duelResult",
+      ].map($);
+
+      const CONTRACT_ADDRESS = "0x4Daeb4005ca11ce23C467b69419C9B0F34316086";
+      const RELAYER_URL = "https://relayer.testnet.zama.cloud";
+      const KMS_ADDRESS = "0x1364cBBf2cDF5032C47d8226a6f6FBD2AFCDacAC";
+
+      const cipherQuizDuelAbi = [
+        {
+          inputs: [],
+          stateMutability: "nonpayable",
+          type: "constructor",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            { indexed: true, name: "duelId", type: "uint256" },
+            { indexed: false, name: "player", type: "address" },
+            { indexed: false, name: "scoreHandle", type: "bytes32" },
+          ],
+          name: "AnswersSubmitted",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            { indexed: true, name: "quizId", type: "uint256" },
+            { indexed: false, name: "numQuestions", type: "uint256" },
+          ],
+          name: "QuizCreated",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            { indexed: true, name: "duelId", type: "uint256" },
+            { indexed: true, name: "quizId", type: "uint256" },
+            { indexed: true, name: "p1", type: "address" },
+            { indexed: false, name: "p2", type: "address" },
+          ],
+          name: "DuelCreated",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            { indexed: true, name: "duelId", type: "uint256" },
+            { indexed: false, name: "winnerHandle", type: "bytes32" },
+          ],
+          name: "WinnerDeclared",
+          type: "event",
+        },
+        {
+          inputs: [{ name: "correctAnswers", type: "uint8[]" }],
+          name: "createQuiz",
+          outputs: [{ name: "quizId", type: "uint256" }],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "duelsCount",
+          outputs: [{ name: "", type: "uint256" }],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [{ name: "duelId", type: "uint256" }],
+          name: "getDuelInfo",
+          outputs: [
+            { name: "p1", type: "address" },
+            { name: "p2", type: "address" },
+            { name: "quizId", type: "uint256" },
+            { name: "p1Submitted", type: "bool" },
+            { name: "p2Submitted", type: "bool" },
+            { name: "finished", type: "bool" },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [{ name: "duelId", type: "uint256" }],
+          name: "getMyScoreHandle",
+          outputs: [{ name: "", type: "bytes32" }],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [{ name: "quizId", type: "uint256" }],
+          name: "getQuizQuestionsCount",
+          outputs: [{ name: "", type: "uint256" }],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [{ name: "duelId", type: "uint256" }],
+          name: "getWinnerHandle",
+          outputs: [{ name: "", type: "bytes32" }],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "owner",
+          outputs: [{ name: "", type: "address" }],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "quizzesCount",
+          outputs: [{ name: "", type: "uint256" }],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [
+            { name: "duelId", type: "uint256" },
+            { name: "encAnswers", type: "bytes32[]" },
+            { name: "proof", type: "bytes" },
+          ],
+          name: "submitAnswers",
+          outputs: [{ name: "myScoreCt", type: "bytes32" }],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [
+            { name: "quizId", type: "uint256" },
+            { name: "opponent", type: "address" },
+          ],
+          name: "startDuel",
+          outputs: [{ name: "duelId", type: "uint256" }],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [{ name: "newOwner", type: "address" }],
+          name: "transferOwnership",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [],
+          name: "version",
+          outputs: [{ name: "", type: "string" }],
+          stateMutability: "pure",
+          type: "function",
+        },
+      ];
+
+      let provider, signer, user, relayer, contract;
+      let step = 0;
+      let userDecKeys = null;
+      const CONTRACTS = [CONTRACT_ADDRESS];
+      const VALID_DAYS = "7";
+
+      function log(msg) {
+        console.log(`[${++step}] ${msg}`);
+      }
+
+      const J = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x));
+
+      function addLoadingAnimation(btn) {
+        btn.classList.add("loading");
+      }
+
+      function removeLoadingAnimation(btn) {
+        btn.classList.remove("loading");
+      }
+
+      function addEncryptionAnimation(element) {
+        element.classList.add("encrypt-animation");
+        setTimeout(() => element.classList.remove("encrypt-animation"), 3000);
+      }
+
+      function addSuccessFlash(element) {
+        element.classList.add("success-flash");
+        setTimeout(() => element.classList.remove("success-flash"), 500);
+      }
+
+      function ensureKeys() {
+        if (!userDecKeys) {
+          userDecKeys = relayer.generateKeypair();
+          log(
+            `Generated keypair: publicKey=${userDecKeys.publicKey}, privateKey=${userDecKeys.privateKey.substring(0, 10)}...`,
+          );
+        }
+        return userDecKeys;
+      }
+
+      async function userDecryptOne(handle) {
+        try {
+          const { publicKey, privateKey } = ensureKeys();
+          const signerAddress = await signer.getAddress();
+          const start = Math.floor(Date.now() / 1000).toString();
+
+          log(`Creating EIP-712 for publicKey=${publicKey}, start=${start}, contracts=${CONTRACTS}`);
+          const eip712 = relayer.createEIP712(publicKey, CONTRACTS, start, VALID_DAYS);
+
+          log(`Signing EIP-712 with signer=${signerAddress}`);
+          const signature = await signer.signTypedData(
+            eip712.domain,
+            { UserDecryptRequestVerification: eip712.types.UserDecryptRequestVerification },
+            eip712.message,
+          );
+          log(`Signature generated: ${signature}`);
+
+          log(`Calling userDecrypt with handle=${handle}, contractAddress=${CONTRACT_ADDRESS}`);
+          const out = await relayer.userDecrypt(
+            [{ handle, contractAddress: CONTRACT_ADDRESS }],
+            privateKey,
+            publicKey,
+            signature,
+            CONTRACTS,
+            signerAddress,
+            start,
+            VALID_DAYS,
+          );
+          log(`userDecrypt output: ${J(out)}`);
+
+          const key = Object.keys(out).find((k) => k.toLowerCase() === handle.toLowerCase());
+          if (!key) throw new Error("Handle not found in userDecrypt output");
+          return out[key];
+        } catch (e) {
+          log(`userDecryptOne error: ${e.message}`);
+          throw e;
+        }
+      }
+
+      async function updateStatus() {
+        if (!contract) return;
+        try {
+          const owner = await contract.owner();
+          const quizzesCount = await contract.quizzesCount();
+          const duelsCount = await contract.duelsCount();
+          result.textContent = `Owner: ${owner.slice(0, 6)}...${owner.slice(-4)} | Quizzes: ${quizzesCount} | Duels: ${duelsCount}`;
+        } catch (e) {
+          log(`Status update error: ${e.message}`);
+        }
+      }
+
+      window.addEventListener("load", () => {
+        log("Page loaded, attaching handler to MetaMask button");
+        connectBtn.onclick = connectMetaMask;
+      });
+
+      async function connectMetaMask() {
+        addLoadingAnimation(connectBtn);
+        log("Checking window.ethereum...");
+        if (!window.ethereum || typeof window.ethereum.request !== "function") {
+          status.textContent = "❌ MetaMask is not installed or does not support EIP-1193";
+          log("MetaMask not found or does not support EIP-1193");
+          removeLoadingAnimation(connectBtn);
+          return false;
+        }
+        try {
+          provider = new BrowserProvider(window.ethereum);
+          await provider.send("eth_requestAccounts", []);
+          signer = await provider.getSigner();
+          user = await signer.getAddress();
+          let network = await provider.getNetwork();
+          if (network.chainId !== BigInt(11155111)) {
+            status.textContent = "⏳ Switching to Sepolia network...";
+            log(`Incorrect network: ${network.chainId}. Requesting Sepolia (11155111)`);
+            try {
+              await provider.send("wallet_switchEthereumChain", [{ chainId: "0xaa36a7" }]);
+              network = await provider.getNetwork();
+            } catch (switchError) {
+              if (switchError.code === 4902) {
+                try {
+                  await provider.send("wallet_addEthereumChain", [
+                    {
+                      chainId: "0xaa36a7",
+                      chainName: "Sepolia",
+                      nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 },
+                      rpcUrls: ["https://rpc.sepolia.org"],
+                      blockExplorerUrls: ["https://sepolia.etherscan.io"],
+                    },
+                  ]);
+                  network = await provider.getNetwork();
+                } catch (addError) {
+                  status.textContent = "❌ Unable to add Sepolia network";
+                  log(`Add network error: ${addError.message}`);
+                  removeLoadingAnimation(connectBtn);
+                  return false;
+                }
+              } else {
+                status.textContent = "❌ Please switch to Sepolia network";
+                log(`Network switch error: ${switchError.message}`);
+                removeLoadingAnimation(connectBtn);
+                return false;
+              }
+            }
+            if (network.chainId !== BigInt(11155111)) {
+              status.textContent = "❌ Please switch to Sepolia network";
+              log(`Failed to switch network: ${network.chainId}`);
+              removeLoadingAnimation(connectBtn);
+              return false;
+            }
+          }
+          status.textContent = `✅ Connected: ${user.slice(0, 6)}...${user.slice(-4)}`;
+          log(`Connected account: ${user}`);
+          connectBtn.innerHTML = `<img src="https://raw.githubusercontent.com/MetaMask/metamask-extension/master/app/images/logo/metamask-fox.svg" alt="MetaMask"><span>${user.slice(0, 6)}...${user.slice(-4)}</span>`;
+          connectBtn.disabled = true;
+          document.getElementById("topbar").classList.add("connected");
+          quizAnswers.disabled = false;
+          createQuizBtn.disabled = false;
+          quizId.disabled = false;
+          opponentAddress.disabled = false;
+          startDuelBtn.disabled = false;
+          duelId.disabled = false;
+          answers.disabled = false;
+          submitAnswersBtn.disabled = false;
+          checkResultBtn.disabled = false;
+          addSuccessFlash(status);
+          log("Initializing Relayer SDK...");
+          await initSDK();
+          log("Relayer SDK initialized");
+          const relayerConfig = {
+            ...SepoliaConfig,
+            network: window.ethereum,
+            relayerUrl: RELAYER_URL,
+            debug: true,
+          };
+          log("Creating relayer...");
+          relayer = await createInstance(relayerConfig);
+          log("Relayer ready");
+          log("Creating contract instance...");
+          contract = new Contract(CONTRACT_ADDRESS, cipherQuizDuelAbi, signer);
+          log(`Contract initialized: ${CONTRACT_ADDRESS}`);
+          const version = await contract.version();
+          log(`Contract version: ${version}`);
+          const owner = await contract.owner();
+          createQuizBtn.disabled = owner.toLowerCase() !== user.toLowerCase();
+          if (owner.toLowerCase() !== user.toLowerCase()) {
+            createQuizBtn.style.display = "none";
+            quizAnswers.style.display = "none";
+            quizAnswers.previousElementSibling.style.display = "none";
+          }
+          await updateStatus();
+          removeLoadingAnimation(connectBtn);
+          return true;
+        } catch (e) {
+          status.textContent = `❌ Connection error: ${e.message}`;
+          log(`Connection error: ${e.message}`);
+          removeLoadingAnimation(connectBtn);
+          return false;
+        }
+      }
+
+      createQuizBtn.onclick = async () => {
+        if (!contract) {
+          status.textContent = "❌ Connect MetaMask first";
+          log("MetaMask not connected");
+          return;
+        }
+        const answersStr = quizAnswers.value.trim();
+        if (!answersStr) {
+          status.textContent = "❌ Enter correct answers";
+          log("Empty answers");
+          return;
+        }
+        const correctAnswers = answersStr.split(",").map((a) => {
+          const num = parseInt(a.trim());
+          if (isNaN(num) || num < 0 || num > 255) {
+            throw new Error(`Invalid answer: ${a}`);
+          }
+          return num;
+        });
+        createQuizBtn.disabled = true;
+        addLoadingAnimation(createQuizBtn);
+        status.textContent = "⏳ Creating quiz...";
+        try {
+          const tx = await contract.createQuiz(correctAnswers);
+          log(`createQuiz tx: ${tx.hash}`);
+          await tx.wait();
+          status.textContent = "✅ Quiz created";
+          result.textContent = `🎉 Quiz #${await contract.quizzesCount()} created (tx: ${tx.hash})`;
+          addSuccessFlash(result);
+          quizAnswers.value = "";
+        } catch (e) {
+          status.textContent = `❌ Error: ${e.message}`;
+          log(`Create quiz error: ${e.message}`);
+        } finally {
+          createQuizBtn.disabled = false;
+          removeLoadingAnimation(createQuizBtn);
+          await updateStatus();
+        }
+      };
+
+      startDuelBtn.onclick = async () => {
+        if (!contract) {
+          status.textContent = "❌ Connect MetaMask first";
+          log("MetaMask not connected");
+          return;
+        }
+        const qId = parseInt(quizId.value);
+        const opponent = opponentAddress.value.trim();
+        if (isNaN(qId) || qId <= 0) {
+          status.textContent = "❌ Invalid quiz ID";
+          log(`Invalid quiz ID: ${qId}`);
+          return;
+        }
+        if (!isAddress(opponent)) {
+          status.textContent = "❌ Invalid opponent address";
+          log(`Invalid opponent: ${opponent}`);
+          return;
+        }
+        startDuelBtn.disabled = true;
+        addLoadingAnimation(startDuelBtn);
+        status.textContent = "⏳ Starting duel...";
+        try {
+          const tx = await contract.startDuel(qId, opponent);
+          log(`startDuel tx: ${tx.hash}`);
+          await tx.wait();
+          status.textContent = "✅ Duel started";
+          result.textContent = `🎉 Duel #${await contract.duelsCount()} started (tx: ${tx.hash})`;
+          addSuccessFlash(result);
+          quizId.value = "";
+          opponentAddress.value = "";
+        } catch (e) {
+          status.textContent = `❌ Error: ${e.message}`;
+          log(`Start duel error: ${e.message}`);
+        } finally {
+          startDuelBtn.disabled = false;
+          removeLoadingAnimation(startDuelBtn);
+          await updateStatus();
+        }
+      };
+
+      submitAnswersBtn.onclick = async () => {
+        if (!relayer || !contract) {
+          status.textContent = "❌ Connect MetaMask first";
+          log("MetaMask not connected");
+          return;
+        }
+        const dId = parseInt(duelId.value);
+        const answersStr = answers.value.trim();
+        if (isNaN(dId) || dId <= 0) {
+          status.textContent = "❌ Invalid duel ID";
+          log(`Invalid duel ID: ${dId}`);
+          return;
+        }
+        if (!answersStr) {
+          status.textContent = "❌ Enter answers";
+          log("Empty answers");
+          return;
+        }
+        const userAnswers = answersStr.split(",").map((a) => {
+          const num = parseInt(a.trim());
+          if (isNaN(num) || num < 0 || num > 255) {
+            throw new Error(`Invalid answer: ${a}`);
+          }
+          return num;
+        });
+        submitAnswersBtn.disabled = true;
+        addLoadingAnimation(submitAnswersBtn);
+        addEncryptionAnimation(answers);
+        status.textContent = "⏳ Submitting answers...";
+        try {
+          const buf = relayer.createEncryptedInput(CONTRACT_ADDRESS, user);
+          userAnswers.forEach((ans) => buf.add8(ans));
+          const { handles, inputProof } = await buf.encrypt();
+          const tx = await contract.submitAnswers(dId, handles, inputProof);
+          log(`submitAnswers tx: ${tx.hash}`);
+          await tx.wait();
+          status.textContent = "✅ Answers submitted";
+          result.textContent = `🎉 Answers submitted for duel #${dId} (tx: ${tx.hash})`;
+          addSuccessFlash(result);
+          answers.value = "";
+        } catch (e) {
+          status.textContent = `❌ Error: ${e.message}`;
+          log(`Submit answers error: ${e.message}`);
+        } finally {
+          submitAnswersBtn.disabled = false;
+          removeLoadingAnimation(submitAnswersBtn);
+          await updateStatus();
+        }
+      };
+
+      checkResultBtn.onclick = async () => {
+        if (!relayer || !contract) {
+          status.textContent = "❌ Connect MetaMask first";
+          log("MetaMask not connected");
+          return;
+        }
+        const dId = parseInt(duelId.value);
+        if (isNaN(dId) || dId <= 0) {
+          status.textContent = "❌ Please enter a valid Duel ID";
+          log(`Invalid duel ID: ${dId}`);
+          return;
+        }
+        checkResultBtn.disabled = true;
+        addLoadingAnimation(checkResultBtn);
+        status.textContent = "⏳ Checking duel result...";
+        try {
+          const duelInfo = await contract.getDuelInfo(dId);
+          if (duelInfo.p1 === "0x0000000000000000000000000000000000000000") {
+            status.textContent = "❌ Duel does not exist";
+            log(`Duel ${dId} not found`);
+            return;
+          }
+          if (!duelInfo.finished) {
+            status.textContent = "❌ Duel not finished";
+            log("Duel not finished");
+            return;
+          }
+          let winnerHandle = await contract.getWinnerHandle(dId);
+          winnerHandle = winnerHandle.toString();
+          log(`Winner handle: ${winnerHandle}`);
+          if (!winnerHandle.startsWith("0x") || winnerHandle.length !== 66) {
+            throw new Error(`Invalid winner handle format: ${winnerHandle}`);
+          }
+          log(`Calling publicDecrypt with handle: ${winnerHandle}`);
+          const out = await relayer.publicDecrypt([winnerHandle]);
+          log(`publicDecrypt output: ${J(out)}`);
+          const key = Object.keys(out).find((k) => k.toLowerCase() === winnerHandle.toLowerCase());
+          if (!key) throw new Error("Winner handle not found in publicDecrypt output");
+          const winner = out[key];
+          let winnerText;
+          if (winner === 1n) {
+            winnerText = `Player 1 (${duelInfo.p1.slice(0, 6)}...${duelInfo.p1.slice(-4)}) wins!`;
+          } else if (winner === 2n) {
+            winnerText = `Player 2 (${duelInfo.p2.slice(0, 6)}...${duelInfo.p2.slice(-4)}) wins!`;
+          } else {
+            winnerText = "It's a draw!";
+          }
+          let scoreText = "";
+          if (duelInfo.p1.toLowerCase() === user.toLowerCase() || duelInfo.p2.toLowerCase() === user.toLowerCase()) {
+            let scoreHandle = await contract.getMyScoreHandle(dId);
+            scoreHandle = scoreHandle.toString();
+            log(`Score handle: ${scoreHandle}`);
+            const myScore = await userDecryptOne(scoreHandle);
+            scoreText = ` | Your score: ${Number(myScore)}`;
+          }
+          duelResult.textContent = `✅ Result: ${winnerText}${scoreText}`;
+          status.textContent = "✅ Duel result checked";
+          addSuccessFlash(duelResult);
+        } catch (e) {
+          status.textContent = `❌ Error: ${e.message}`;
+          log(`Check result error: ${e.message}`);
+        } finally {
+          checkResultBtn.disabled = false;
+          removeLoadingAnimation(checkResultBtn);
+          await updateStatus();
+        }
+      };
+    </script>
+  </body>
+</html>
